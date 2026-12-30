@@ -65,6 +65,8 @@ async function trend(pair) {
   const doc = await res.json();
   const candles = doc?.result?.[pair];
   if (!candles?.length) throw new Error(`Kraken OHLC empty for ${pair}: ${JSON.stringify(doc?.error)}`);
+  const lastCandleAt = Number(candles[candles.length - 1][0]) * 1000;
+  if (Date.now() - lastCandleAt > 3 * 3_600_000) throw new Error(`Kraken OHLC stale for ${pair}`);
   const closes = candles.map((c) => Number(c[4])).filter((n) => n > 0);
   const fast = ema(closes.slice(-72), 12);
   const slow = ema(closes.slice(-72), 26);
